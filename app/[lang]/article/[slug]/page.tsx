@@ -84,7 +84,12 @@ export default async function ArticlePage({ params }: P) {
         </div>
         {a.sourceUrl && (
           <p className="source-note">
-            <a href={a.sourceUrl} target="_blank" rel="noopener">{t.source}</a>
+            {(() => {
+              let host = "";
+              try { host = new URL(a.sourceUrl).hostname.replace(/^www\./, ""); } catch {}
+              const fb = /(^|\.)facebook\.com$|^fb\.watch$/.test(host);
+              return <a href={a.sourceUrl} target="_blank" rel="noopener">{fb ? t.source : `${t.sourceExternal}: ${host}`}</a>;
+            })()}
           </p>
         )}
       </article>

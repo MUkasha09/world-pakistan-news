@@ -4,7 +4,8 @@ import { aiConfigured } from "@/lib/ai";
 import { facebookConfigured } from "@/lib/facebook";
 import { categoryLabel } from "@/lib/config";
 import { timeAgo } from "@/lib/format";
-import { deleteArticle, logout, runFacebookImport, setStatus } from "./actions";
+import { deleteArticle, loadSuggestedDrafts, logout, runFacebookImport, setStatus } from "./actions";
+import pack from "@/content/suggested-drafts.json";
 import { Notices } from "@/components/admin/Notice";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 
@@ -55,6 +56,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <Link href="/admin?status=published">Published ({articles.length - drafts})</Link>
         </div>
         <div className="row">
+          {pack.some((p) => !articles.some((a) => a.id === p.id)) && (
+            <form action={loadSuggestedDrafts}><button className="btn secondary">Load suggested drafts ({pack.filter((p) => !articles.some((a) => a.id === p.id)).length})</button></form>
+          )}
           <Link className="btn" href="/admin/draft">+ Draft from post</Link>
           <Link className="btn secondary" href="/admin/new">+ Write manually</Link>
           <form action={logout}><button className="btn secondary">Log out</button></form>

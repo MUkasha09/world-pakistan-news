@@ -195,3 +195,33 @@ export async function runFacebookImport(form: FormData) {
     fail("/admin", (e as Error).message);
   }
 }
+
+/** Load the bundled, source-checked article pack (content/suggested-drafts.json) as DRAFTS. Skips ones already loaded. */
+export async function loadSuggestedDrafts() {
+  await requireAdmin();
+  const { default: pack } = await import("@/content/suggested-drafts.json");
+  let added = 0;
+  try {
+    await mutateStore((d) => {
+      const now = new Date().toISOString();
+      for (const p of pack as Array<Pick<Article, "id" | "slug" | "lang" | "category" | "title" | "summary" | "body" | "sourceUrl">>) {
+        if (d.articles.some((a) => a.id === p.id)) continue;
+        d.articles.push({
+          ...p,
+          status: "draft",
+          breaking: false,
+          featured: false,
+          author: "World Pakistan News Sports Desk",
+          aiDrafted: true,
+          createdAt: now,
+          updatedAt: now,
+        });
+        added++;
+      }
+    });
+  } catch (e) {
+    fail("/admin", (e as Error).message);
+  }
+  revalidatePath("/admin");
+  redirect(`/admin?status=draft&msg=${encodeURIComponent(added ? `${added} suggested drafts loaded. Read each one, then Publish.` : "Suggested drafts were already loaded.")}`);
+}
