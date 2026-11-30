@@ -204,14 +204,23 @@ export async function loadSuggestedDrafts() {
   try {
     await mutateStore((d) => {
       const now = new Date().toISOString();
-      for (const p of pack as Array<Pick<Article, "id" | "slug" | "lang" | "category" | "title" | "summary" | "body" | "sourceUrl">>) {
-        if (d.articles.some((a) => a.id === p.id)) continue;
+      for (const p of pack as Array<Pick<Article, "id" | "slug" | "lang" | "category" | "title" | "summary" | "body" | "sourceUrl" | "image" | "imageCaption"> & { featured?: boolean }>) {
+        const existing = d.articles.find((a) => a.id === p.id);
+        if (existing) {
+          // Backfill images on drafts loaded before images existed; never overwrite an image the editor set.
+          if (!existing.image && p.image) {
+            existing.image = p.image;
+            existing.imageCaption = existing.imageCaption || p.imageCaption;
+            existing.updatedAt = now;
+          }
+          continue;
+        }
         d.articles.push({
           ...p,
           status: "draft",
           breaking: false,
-          featured: false,
-          author: "World Pakistan News Sports Desk",
+          featured: !!p.featured,
+          author: p.category === "sport" ? "World Pakistan News Sports Desk" : "World Pakistan News",
           aiDrafted: true,
           createdAt: now,
           updatedAt: now,
