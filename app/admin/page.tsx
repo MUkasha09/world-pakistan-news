@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { allArticles, readStore } from "@/lib/store";
+import { allArticles, blobConfigured, readStore } from "@/lib/store";
 import { aiConfigured } from "@/lib/ai";
 import { facebookConfigured } from "@/lib/facebook";
 import { categoryLabel } from "@/lib/config";
@@ -14,7 +14,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   const articles = await allArticles();
   const store = await readStore();
-  const storage = process.env.BLOB_READ_WRITE_TOKEN ? "Vercel Blob" : process.env.VERCEL ? null : "Local disk (.data/)";
+  const storage = blobConfigured() ? "Vercel Blob" : process.env.VERCEL ? null : "Local disk (.data/)";
   const filter = sp.status;
   const shown = filter ? articles.filter((a) => a.status === filter) : articles;
   const drafts = articles.filter((a) => a.status === "draft").length;

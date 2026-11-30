@@ -8,12 +8,14 @@ import { SEED_ARTICLES } from "./seed";
 
 /*
  * Storage backend:
- *  - On Vercel with a Blob store connected (BLOB_READ_WRITE_TOKEN set): a private JSON file in Blob.
+ *  - On Vercel with a Blob store connected (BLOB_STORE_ID or BLOB_READ_WRITE_TOKEN set): a private JSON file in Blob.
  *  - Locally: .data/store.json on disk.
  * One JSON document is plenty for a newsroom with a few thousand articles and one editor team.
  * Move to Postgres when you have many concurrent editors.
  */
-const useBlob = () => !!process.env.BLOB_READ_WRITE_TOKEN;
+// Newer Blob stores connect via OIDC (BLOB_STORE_ID); older ones via a read-write token.
+export const blobConfigured = () => !!(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
+const useBlob = blobConfigured;
 const LOCAL_DIR = path.join(process.cwd(), ".data");
 const STORE_PATH = "data/store.json";
 
