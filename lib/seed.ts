@@ -2,7 +2,7 @@ import type { Article } from "./types";
 
 // Starter content: these describe the site itself, not news events.
 // Delete or unpublish them from /admin once real articles are in.
-const now = new Date().toISOString();
+const now = "2026-11-30T12:00:00.000Z"; // fixed launch date, so starter pages never look like breaking news
 const base = {
   category: "site",
   status: "published" as const,

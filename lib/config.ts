@@ -7,7 +7,11 @@ export const SITE = {
     en: "News from Pakistan and the world, in English and Urdu",
     ur: "پاکستان اور دنیا کی خبریں، اردو اور انگریزی میں",
   },
-  url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+  url:
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : "http://localhost:3000"),
   social: {
     facebook: "https://www.facebook.com/profile.php?id=61590177906155",
     tiktok: "https://www.tiktok.com/@wrld.pakistan.new",
