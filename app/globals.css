@@ -85,6 +85,8 @@ html[lang="ur"] .article h1 { font-size: 34px; line-height: 1.9; letter-spacing:
 .article .standfirst { font-size: 20px; font-weight: 600; margin: 16px 0; }
 .article figure { margin: 16px 0 24px; }
 .article figcaption { font-size: 14px; color: var(--muted); padding-top: 6px; }
+.article figcaption .credit, .article figcaption .credit a { font-size: 12px; color: var(--muted); }
+.article figcaption .credit a { text-decoration: underline; }
 .article-body p { font-size: 18px; margin: 0 0 18px; }
 html[lang="ur"] .article-body p { font-size: 20px; line-height: 2.2; }
 .article-body h2 { font-size: 24px; margin: 32px 0 12px; }

@@ -72,7 +72,17 @@ export default async function ArticlePage({ params }: P) {
           <figure>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={a.image} alt={a.imageCaption || ""} />
-            {a.imageCaption && <figcaption>{a.imageCaption}</figcaption>}
+            {(a.imageCaption || a.imageCredit) && (
+              <figcaption>
+                {a.imageCaption}
+                {a.imageCredit && (
+                  <span className="credit">
+                    {a.imageCaption ? " · " : ""}
+                    {a.imageCreditUrl ? <a href={a.imageCreditUrl} target="_blank" rel="noopener">{a.imageCredit}</a> : a.imageCredit}
+                  </span>
+                )}
+              </figcaption>
+            )}
           </figure>
         )}
         {a.summary && <p className="standfirst">{a.summary}</p>}

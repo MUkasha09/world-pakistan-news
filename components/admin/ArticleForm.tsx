@@ -54,7 +54,11 @@ export function ArticleForm({ a }: { a?: Article }) {
         <div>
           <label htmlFor="imageCaption">Image caption / credit</label>
           <input id="imageCaption" type="text" name="imageCaption" defaultValue={a?.imageCaption} dir={dir} />
-          <label htmlFor="sourceUrl">Original Facebook post URL</label>
+          <label htmlFor="imageCredit">Photo credit (required for Wikimedia/CC photos)</label>
+          <input id="imageCredit" type="text" name="imageCredit" defaultValue={a?.imageCredit} placeholder="Author / Wikimedia Commons, CC BY-SA 4.0" />
+          <label htmlFor="imageCreditUrl">Credit link</label>
+          <input id="imageCreditUrl" type="url" name="imageCreditUrl" defaultValue={a?.imageCreditUrl} />
+          <label htmlFor="sourceUrl">Source URL (Facebook post or news source)</label>
           <input id="sourceUrl" type="url" name="sourceUrl" defaultValue={a?.sourceUrl} />
           <label htmlFor="author">Byline</label>
           <input id="author" type="text" name="author" defaultValue={a?.author ?? "World Pakistan News"} />

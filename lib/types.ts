@@ -11,6 +11,8 @@ export interface Article {
   category: string; // category key, see lib/config.ts
   image?: string; // URL (e.g. /media/xyz.jpg or external)
   imageCaption?: string;
+  imageCredit?: string; // e.g. "Jane Doe / Wikimedia Commons, CC BY-SA 4.0"
+  imageCreditUrl?: string; // link to the source/licence page
   sourceUrl?: string; // original Facebook post, if any
   sourcePostId?: string;
   status: Status;

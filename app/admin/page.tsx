@@ -56,9 +56,13 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <Link href="/admin?status=published">Published ({articles.length - drafts})</Link>
         </div>
         <div className="row">
-          {pack.some((p) => !articles.some((a) => a.id === p.id)) && (
-            <form action={loadSuggestedDrafts}><button className="btn secondary">Load suggested drafts ({pack.filter((p) => !articles.some((a) => a.id === p.id)).length})</button></form>
-          )}
+          {(() => {
+            const fresh = pack.filter((p) => !articles.some((a) => a.id === p.id)).length;
+            const photos = pack.filter((p) => articles.some((a) => a.id === p.id && (!a.image || a.image.startsWith("/images/stories/")) && a.image !== p.image)).length;
+            if (!fresh && !photos) return null;
+            const label = [fresh && `${fresh} new`, photos && `${photos} photo updates`].filter(Boolean).join(", ");
+            return <form action={loadSuggestedDrafts}><button className="btn secondary">Load suggested drafts ({label})</button></form>;
+          })()}
           <Link className="btn" href="/admin/draft">+ Draft from post</Link>
           <Link className="btn secondary" href="/admin/new">+ Write manually</Link>
           <form action={logout}><button className="btn secondary">Log out</button></form>

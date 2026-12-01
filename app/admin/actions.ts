@@ -75,6 +75,8 @@ export async function saveArticle(form: FormData) {
         category: str(form, "category") || "pakistan",
         image,
         imageCaption: str(form, "imageCaption") || undefined,
+        imageCredit: str(form, "imageCredit") || undefined,
+        imageCreditUrl: str(form, "imageCreditUrl") || undefined,
         sourceUrl: str(form, "sourceUrl") || undefined,
         breaking: form.get("breaking") === "on",
         featured: form.get("featured") === "on",
@@ -201,17 +203,23 @@ export async function loadSuggestedDrafts() {
   await requireAdmin();
   const { default: pack } = await import("@/content/suggested-drafts.json");
   let added = 0;
+  let upgraded = 0;
   try {
     await mutateStore((d) => {
       const now = new Date().toISOString();
-      for (const p of pack as Array<Pick<Article, "id" | "slug" | "lang" | "category" | "title" | "summary" | "body" | "sourceUrl" | "image" | "imageCaption"> & { featured?: boolean }>) {
+      for (const p of pack as Array<Pick<Article, "id" | "slug" | "lang" | "category" | "title" | "summary" | "body" | "sourceUrl" | "image" | "imageCaption" | "imageCredit" | "imageCreditUrl"> & { featured?: boolean }>) {
         const existing = d.articles.find((a) => a.id === p.id);
         if (existing) {
-          // Backfill images on drafts loaded before images existed; never overwrite an image the editor set.
-          if (!existing.image && p.image) {
+          // Upgrade images we supplied earlier (none, or one of our generated cards) to the pack's current image.
+          // Never touch an image the editor uploaded or linked themselves.
+          const ours = !existing.image || existing.image.startsWith("/images/stories/");
+          if (ours && p.image && existing.image !== p.image) {
             existing.image = p.image;
-            existing.imageCaption = existing.imageCaption || p.imageCaption;
+            existing.imageCaption = p.imageCaption;
+            existing.imageCredit = p.imageCredit;
+            existing.imageCreditUrl = p.imageCreditUrl;
             existing.updatedAt = now;
+            upgraded++;
           }
           continue;
         }
@@ -232,5 +240,6 @@ export async function loadSuggestedDrafts() {
     fail("/admin", (e as Error).message);
   }
   revalidatePath("/admin");
-  redirect(`/admin?status=draft&msg=${encodeURIComponent(added ? `${added} suggested drafts loaded. Read each one, then Publish.` : "Suggested drafts were already loaded.")}`);
+  const parts = [added && `${added} new drafts loaded`, upgraded && `${upgraded} existing articles got real photos`].filter(Boolean);
+  redirect(`/admin?status=draft&msg=${encodeURIComponent(parts.length ? `${parts.join(", ")}. Read each one before publishing.` : "Everything was already loaded.")}`);
 }
